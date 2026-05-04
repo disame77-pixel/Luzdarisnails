@@ -66,6 +66,18 @@ body{font-family:Arial,sans-serif;background:var(--white);color:var(--black);min
 .opt-price{font-weight:700;color:var(--pink);font-size:0.87rem;white-space:nowrap;}
 .opt-from{font-size:0.75rem;font-weight:400;color:var(--gray);}
 
+/* ── Group headers ── */
+.grp-head{font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--black);padding:14px 0 6px;border-bottom:1px solid #f0f0f0;margin-bottom:10px;
+  display:flex;align-items:center;justify-content:space-between;}
+.grp-head span{font-size:0.75rem;font-weight:400;color:var(--gray);text-transform:none;letter-spacing:0;}
+
+/* ── Checkbox dot (Jelly Spa) ── */
+.cdot{width:17px;height:17px;border-radius:4px;border:2px solid #ccc;margin-right:11px;
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.svc-opt.sel .cdot{border-color:var(--pink);background:var(--pink);}
+.svc-opt.sel .cdot::after{content:'✓';font-size:10px;font-weight:700;color:white;line-height:1;}
+
 /* ── Note boxes ── */
 .note{border-radius:0 8px 8px 0;padding:9px 13px;font-size:0.8rem;margin-bottom:14px;line-height:1.5;}
 .note-pink{background:var(--soft-pink);border-left:3px solid var(--pink);}
@@ -237,9 +249,10 @@ body{font-family:Arial,sans-serif;background:var(--white);color:var(--black);min
   <!-- PASO 2 -->
   <div class="panel" id="p2">
     <div class="step-title">Paso 2 · Servicio base</div>
-    <div class="step-sub">Selecciona un solo servicio</div>
-    <div class="note note-pink">💅 Todos los servicios de Acrílico incluyen 2 uñas decoradas</div>
+    <div class="step-sub">Manos y pies son independientes — Jelly Spa se puede sumar a cualquier servicio</div>
+    <div class="note note-pink">💅 Los servicios de Acrílico incluyen 2 uñas decoradas</div>
 
+    <div class="grp-head">💅 Manos <span>Selecciona uno</span></div>
     <div class="cat-head">💎 Acrílico</div>
     <div id="g-acrylic"></div>
 
@@ -252,10 +265,10 @@ body{font-family:Arial,sans-serif;background:var(--white);color:var(--black);min
     <div class="cat-head">💗 Manicure</div>
     <div id="g-manicure"></div>
 
-    <div class="cat-head">🦶 Pies</div>
+    <div class="grp-head" style="margin-top:6px;">🦶 Pies <span>Selecciona uno</span></div>
     <div id="g-pies"></div>
 
-    <div class="cat-head">🧴 Jelly Spa</div>
+    <div class="grp-head" style="margin-top:6px;">🧴 Jelly Spa <span>Puedes marcar los dos</span></div>
     <div id="g-jelly"></div>
 
     <div class="nav">
@@ -442,7 +455,10 @@ body{font-family:Arial,sans-serif;background:var(--white);color:var(--black);min
 const s = {
   step: 1,
   name: '', date: '',
-  base: null,       // {id,price,name}
+  manos: null,      // {id,price,name}
+  pies: null,       // {id,price,name}
+  jellyManos: false,
+  jellyPies: false,
   isRet: false,
   ret: null,        // {id,price,name}
   exWks: 0,
@@ -499,23 +515,51 @@ function fmtDate(ds){
 
 // ── Build service options ──────────────────────────────────────────────────
 function buildSvcs(){
-  const cats=['acrylic','forrado','gel','manicure','pies','jelly'];
-  cats.forEach(c=>{
+  ['acrylic','forrado','gel','manicure'].forEach(c=>{
     document.getElementById('g-'+c).innerHTML=SVC[c].map(item=>`
-      <div class="svc-opt" id="svc-${item.id}" data-cat="base"
-           onclick="selBase('${item.id}',${item.p},'${item.n.replace(/'/g,"\\'")}',${!!item.from})">
+      <div class="svc-opt" id="svc-${item.id}" data-cat="manos"
+           onclick="selManos('${item.id}',${item.p},'${item.n.replace(/'/g,"\\'")}',${!!item.from})">
         <div class="rdot"></div>
         <div class="opt-name">${item.n}</div>
         <div class="opt-price">${item.from?'<span class="opt-from">desde </span>':''}${cop(item.p)}</div>
       </div>`).join('');
   });
+  document.getElementById('g-pies').innerHTML=SVC.pies.map(item=>`
+    <div class="svc-opt" id="svc-${item.id}" data-cat="pies"
+         onclick="selPies('${item.id}',${item.p},'${item.n.replace(/'/g,"\\'")}')">
+      <div class="rdot"></div>
+      <div class="opt-name">${item.n}</div>
+      <div class="opt-price">${cop(item.p)}</div>
+    </div>`).join('');
+  document.getElementById('g-jelly').innerHTML=`
+    <div class="svc-opt" id="svc-j1" data-cat="jelly" onclick="toggleJelly('jellyManos','j1')">
+      <div class="cdot"></div>
+      <div class="opt-name">Jelly Spa manos</div>
+      <div class="opt-price">${cop(25000)}</div>
+    </div>
+    <div class="svc-opt" id="svc-j2" data-cat="jelly" onclick="toggleJelly('jellyPies','j2')">
+      <div class="cdot"></div>
+      <div class="opt-name">Jelly Spa pies</div>
+      <div class="opt-price">${cop(25000)}</div>
+    </div>`;
 }
 
-// ── Select base service ────────────────────────────────────────────────────
-function selBase(id,price,name,from){
-  document.querySelectorAll('[data-cat="base"]').forEach(el=>el.classList.remove('sel'));
+// ── Select manos service (radio — uno solo) ────────────────────────────────
+function selManos(id,price,name,from){
+  document.querySelectorAll('[data-cat="manos"]').forEach(el=>el.classList.remove('sel'));
   document.getElementById('svc-'+id).classList.add('sel');
-  s.base={id,price,name:(from?'desde ':'')+name};
+  s.manos={id,price,name:(from?'desde ':'')+name};
+}
+// ── Select pies service (radio — uno solo) ─────────────────────────────────
+function selPies(id,price,name){
+  document.querySelectorAll('[data-cat="pies"]').forEach(el=>el.classList.remove('sel'));
+  document.getElementById('svc-'+id).classList.add('sel');
+  s.pies={id,price,name};
+}
+// ── Toggle jelly (checkbox — independiente) ────────────────────────────────
+function toggleJelly(key,elemId){
+  s[key]=!s[key];
+  document.getElementById('svc-'+elemId).classList.toggle('sel',s[key]);
 }
 
 // ── Retouche ───────────────────────────────────────────────────────────────
@@ -564,7 +608,10 @@ function setRem(key,val){
 function calcTotal(){
   let t=0;
   if(s.isRet && s.ret){ t+=s.ret.price; t+=s.exWks*10000; }
-  else if(s.base){ t+=s.base.price; }
+  else if(s.manos){ t+=s.manos.price; }
+  if(s.pies) t+=s.pies.price;
+  if(s.jellyManos) t+=25000;
+  if(s.jellyPies) t+=25000;
   t+=s.enails*3000;
   t+=s.repairNails*7000;
   t+=s.specialPrice;
@@ -585,9 +632,12 @@ function buildSummary(){
   if(s.isRet && s.ret){
     rows+=row(s.ret.name,s.ret.price);
     if(s.exWks>0) rows+=row(`+ ${s.exWks} semana(s) adicional(es)`,s.exWks*10000);
-  } else if(s.base){
-    rows+=row(s.base.name,s.base.price);
+  } else if(s.manos){
+    rows+=row(s.manos.name,s.manos.price);
   }
+  if(s.pies) rows+=row(s.pies.name,s.pies.price);
+  if(s.jellyManos) rows+=row('Jelly Spa manos',25000);
+  if(s.jellyPies) rows+=row('Jelly Spa pies',25000);
 
   if(s.enails>0) rows+=row(`Uñas adicionales decoradas (${s.enails})`,s.enails*3000);
   if(s.repairNails>0) rows+=row(`Uña partida / reparación (${s.repairNails})`,s.repairNails*7000);
@@ -651,9 +701,12 @@ function doPDF(){
   if(s.isRet && s.ret){
     items+=pi(s.ret.name,s.ret.price);
     if(s.exWks>0) items+=pi(`+ ${s.exWks} semana(s) adicional(es)`,s.exWks*10000);
-  } else if(s.base){
-    items+=pi(s.base.name,s.base.price);
+  } else if(s.manos){
+    items+=pi(s.manos.name,s.manos.price);
   }
+  if(s.pies) items+=pi(s.pies.name,s.pies.price);
+  if(s.jellyManos) items+=pi('Jelly Spa manos',25000);
+  if(s.jellyPies) items+=pi('Jelly Spa pies',25000);
   if(s.enails>0) items+=pi(`Uñas adicionales decoradas (${s.enails})`,s.enails*3000);
   if(s.repairNails>0) items+=pi(`Uña partida / reparación (${s.repairNails})`,s.repairNails*7000);
   if(s.specialPrice>0){
@@ -697,9 +750,12 @@ function doWA(){
   if(s.isRet && s.ret){
     lines.push(line(s.ret.name,s.ret.price));
     if(s.exWks>0) lines.push(line(`+ ${s.exWks} semana(s) adicional(es)`,s.exWks*10000));
-  } else if(s.base){
-    lines.push(line(s.base.name,s.base.price));
+  } else if(s.manos){
+    lines.push(line(s.manos.name,s.manos.price));
   }
+  if(s.pies) lines.push(line(s.pies.name,s.pies.price));
+  if(s.jellyManos) lines.push(line('Jelly Spa manos',25000));
+  if(s.jellyPies) lines.push(line('Jelly Spa pies',25000));
   if(s.enails>0) lines.push(line(`Uñas adicionales decoradas (${s.enails})`,s.enails*3000));
   if(s.repairNails>0) lines.push(line(`Uña partida / reparación (${s.repairNails})`,s.repairNails*7000));
   if(s.specialPrice>0){
@@ -735,8 +791,9 @@ function toast(msg){
 
 // ── Reset ──────────────────────────────────────────────────────────────────
 function doReset(){
-  Object.assign(s,{step:1,name:'',date:'',base:null,isRet:false,ret:null,exWks:0,
-    enails:0,repairNails:0,specialPrice:0,specialLabel:'',rem:{ac:false,so:false,sl:false}});
+  Object.assign(s,{step:1,name:'',date:'',manos:null,pies:null,jellyManos:false,jellyPies:false,
+    isRet:false,ret:null,exWks:0,enails:0,repairNails:0,specialPrice:0,specialLabel:'',
+    rem:{ac:false,so:false,sl:false}});
   document.getElementById('cname').value='';
   document.getElementById('cdate').value='';
   document.getElementById('chkRet').checked=false;
