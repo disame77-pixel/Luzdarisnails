@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Presupuesto — LUZDARIS NAILS</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --pink:#E8578A;--lilac:#AFA9EC;--black:#1A1A1A;--gray:#888780;
+  --soft-pink:#FBEAF0;--soft-lilac:#EEEDFE;--white:#ffffff;
+}
+body{font-family:Arial,sans-serif;background:var(--white);color:var(--black);min-height:100vh;}
+
+/* ── Header ── */
+.header{text-align:center;padding:28px 20px 20px;border-bottom:1px solid #f0f0f0;}
+.header img{height:60px;display:block;margin:0 auto 14px;}
+.header h1{font-family:Georgia,serif;font-size:1.35rem;color:var(--black);margin-bottom:5px;}
+.header p{font-size:0.82rem;color:var(--gray);}
+
+/* ── Step bar ── */
+.steps-bar{display:flex;align-items:center;justify-content:center;padding:16px 12px;overflow-x:auto;gap:0;}
+.s-dot{display:flex;align-items:center;}
+.s-dot .circle{width:30px;height:30px;border-radius:50%;border:2px solid #ddd;background:white;
+  color:var(--gray);font-size:0.72rem;font-weight:700;display:flex;align-items:center;
+  justify-content:center;flex-shrink:0;transition:all .2s;}
+.s-dot.active .circle{background:var(--pink);border-color:var(--pink);color:white;}
+.s-dot.done .circle{background:var(--soft-pink);border-color:var(--pink);color:var(--pink);}
+.s-dot .line{width:18px;height:2px;background:#ddd;flex-shrink:0;}
+.s-dot.done .line{background:var(--pink);}
+@media(max-width:400px){.s-dot .circle{width:26px;height:26px;font-size:0.65rem;}.s-dot .line{width:10px;}}
+
+/* ── Container ── */
+.container{max-width:580px;margin:0 auto;padding:20px 16px 40px;}
+
+/* ── Step panels ── */
+.panel{display:none;animation:fadeIn .2s ease;}
+.panel.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.step-title{font-family:Georgia,serif;font-size:1.15rem;color:var(--pink);margin-bottom:3px;}
+.step-sub{font-size:0.82rem;color:var(--gray);margin-bottom:18px;}
+
+/* ── Fields ── */
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:0.82rem;font-weight:600;color:var(--gray);margin-bottom:5px;}
+.field input[type=text],.field input[type=date],.field input[type=number]{
+  width:100%;padding:11px 13px;border:1.5px solid #e0e0e0;border-radius:10px;
+  font-size:0.95rem;font-family:Arial,sans-serif;color:var(--black);outline:none;transition:border-color .2s;}
+.field input:focus{border-color:var(--pink);}
+
+/* ── Category header ── */
+.cat-head{font-size:0.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--lilac);background:var(--soft-lilac);padding:6px 11px;border-radius:6px;
+  margin:16px 0 8px;}
+
+/* ── Service option (radio card) ── */
+.svc-opt{display:flex;align-items:center;padding:11px 13px;border:1.5px solid #e0e0e0;
+  border-radius:10px;margin-bottom:7px;cursor:pointer;transition:all .15s;user-select:none;}
+.svc-opt:hover{border-color:var(--pink);background:var(--soft-pink);}
+.svc-opt.sel{border-color:var(--pink);background:var(--soft-pink);}
+.rdot{width:17px;height:17px;border-radius:50%;border:2px solid #ccc;margin-right:11px;
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.svc-opt.sel .rdot{border-color:var(--pink);background:var(--pink);}
+.svc-opt.sel .rdot::after{content:'';width:5px;height:5px;background:white;border-radius:50%;}
+.opt-name{flex:1;font-size:0.9rem;}
+.opt-price{font-weight:700;color:var(--pink);font-size:0.87rem;white-space:nowrap;}
+.opt-from{font-size:0.75rem;font-weight:400;color:var(--gray);}
+
+/* ── Note boxes ── */
+.note{border-radius:0 8px 8px 0;padding:9px 13px;font-size:0.8rem;margin-bottom:14px;line-height:1.5;}
+.note-pink{background:var(--soft-pink);border-left:3px solid var(--pink);}
+.note-lilac{background:var(--soft-lilac);border-left:3px solid var(--lilac);}
+
+/* ── Toggle switch ── */
+.toggle-row{display:flex;align-items:center;gap:12px;padding:13px;
+  background:var(--soft-pink);border-radius:10px;margin-bottom:14px;}
+.toggle-row label{font-size:0.93rem;font-weight:600;cursor:pointer;flex:1;}
+.tswitch{position:relative;width:46px;height:25px;flex-shrink:0;}
+.tswitch input{opacity:0;width:0;height:0;position:absolute;}
+.tslider{position:absolute;inset:0;background:#ccc;border-radius:25px;cursor:pointer;transition:background .2s;}
+.tslider::before{content:'';position:absolute;width:19px;height:19px;background:white;
+  border-radius:50%;top:3px;left:3px;transition:transform .2s;}
+.tswitch input:checked+.tslider{background:var(--pink);}
+.tswitch input:checked+.tslider::before{transform:translateX(21px);}
+.ret-panel{display:none;margin-top:4px;}
+.ret-panel.vis{display:block;}
+
+/* ── Counter row ── */
+.cnt-row{display:flex;align-items:center;padding:11px 13px;border:1.5px solid #e0e0e0;
+  border-radius:10px;margin-bottom:7px;}
+.cnt-info{flex:1;}
+.cnt-label{font-size:0.9rem;}
+.cnt-price{font-size:0.75rem;color:var(--gray);margin-top:1px;}
+.cnt-ctrl{display:flex;align-items:center;gap:8px;}
+.cbtn{width:27px;height:27px;border-radius:50%;border:2px solid var(--pink);background:white;
+  color:var(--pink);font-size:1rem;font-weight:700;cursor:pointer;display:flex;align-items:center;
+  justify-content:center;transition:all .15s;line-height:1;}
+.cbtn:hover{background:var(--pink);color:white;}
+.cval{font-size:1rem;font-weight:700;min-width:20px;text-align:center;}
+
+/* ── Repair row ── */
+.rep-row{display:flex;align-items:center;padding:11px 13px;border:1.5px solid #e0e0e0;
+  border-radius:10px;margin-bottom:7px;gap:10px;}
+.rep-info{flex:1;}
+.rep-label{font-size:0.9rem;}
+.rep-price{font-size:0.75rem;color:var(--gray);}
+.rep-row input{width:68px;padding:7px 9px;border:1.5px solid #e0e0e0;border-radius:8px;
+  font-size:0.95rem;text-align:center;outline:none;font-family:Arial,sans-serif;}
+.rep-row input:focus{border-color:var(--pink);}
+
+/* ── Special design ── */
+.sd-row{padding:11px 13px;border:1.5px solid #e0e0e0;border-radius:10px;margin-bottom:7px;}
+.sd-row .sd-label{font-size:0.9rem;margin-bottom:6px;}
+.sd-row input{width:100%;padding:8px 11px;border:1.5px solid #e0e0e0;border-radius:8px;
+  font-size:0.9rem;font-family:Arial,sans-serif;outline:none;margin-bottom:6px;}
+.sd-row input:focus{border-color:var(--pink);}
+.sd-desc{display:none;}
+
+/* ── Yes/No removal toggles ── */
+.yn-row{display:flex;align-items:center;padding:12px 13px;border:1.5px solid #e0e0e0;
+  border-radius:10px;margin-bottom:8px;gap:10px;}
+.yn-info{flex:1;}
+.yn-label{font-size:0.9rem;}
+.yn-price{font-size:0.78rem;color:var(--gray);margin-top:2px;}
+.yn-price.free{color:#25D366;}
+.yn-btns{display:flex;border:1.5px solid #e0e0e0;border-radius:8px;overflow:hidden;}
+.yn-btn{padding:6px 13px;font-size:0.8rem;font-weight:600;cursor:pointer;border:none;
+  background:white;color:var(--gray);transition:all .15s;}
+.yn-btn.ayes{background:var(--pink);color:white;}
+.yn-btn.ano{background:var(--soft-lilac);color:var(--lilac);}
+
+/* ── Nav row ── */
+.nav{display:flex;justify-content:space-between;align-items:center;
+  margin-top:26px;padding-top:18px;border-top:1px solid #f0f0f0;}
+.btn{padding:11px 22px;border-radius:10px;font-size:0.9rem;font-weight:600;
+  cursor:pointer;border:none;transition:all .18s;font-family:Arial,sans-serif;}
+.btn-pink{background:var(--pink);color:white;}
+.btn-pink:hover{background:#d44d7f;}
+.btn-ghost{background:white;color:var(--gray);border:1.5px solid #e0e0e0;}
+.btn-ghost:hover{border-color:#bbb;}
+.btn-lilac{background:var(--lilac);color:white;}
+.btn-lilac:hover{background:#9b94d8;}
+
+/* ── Summary ── */
+.sum-card{background:var(--soft-pink);border-radius:14px;padding:18px;margin-bottom:14px;}
+.sum-name{font-family:Georgia,serif;font-size:1.05rem;font-weight:700;margin-bottom:3px;}
+.sum-date{font-size:0.82rem;color:var(--gray);margin-bottom:14px;}
+.sum-row{display:flex;justify-content:space-between;align-items:flex-start;
+  padding:7px 0;border-bottom:1px solid rgba(232,87,138,.13);font-size:0.87rem;}
+.sum-row:last-child{border-bottom:none;}
+.sum-iname{flex:1;padding-right:10px;}
+.sum-iprice{font-weight:600;white-space:nowrap;}
+.sum-iprice.free{color:#25D366;}
+.total-box{display:flex;justify-content:space-between;align-items:center;
+  padding:15px 18px;background:white;border-radius:12px;border:2px solid var(--pink);margin-bottom:16px;}
+.total-lbl{font-family:Georgia,serif;font-size:1rem;font-weight:700;}
+.total-amt{font-family:Georgia,serif;font-size:1.45rem;font-weight:700;color:var(--pink);}
+
+/* ── Footer note ── */
+.foot-note{font-size:0.76rem;color:var(--gray);line-height:1.6;text-align:center;
+  background:#fafafa;border-radius:10px;padding:14px;}
+.brand-foot{text-align:center;margin-top:10px;font-size:0.8rem;color:var(--pink);font-weight:600;}
+
+/* ── Export buttons ── */
+.exp-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;}
+.exp-btn{flex:1;min-width:130px;padding:14px 16px;border-radius:12px;font-size:0.92rem;
+  font-weight:600;cursor:pointer;border:none;display:flex;align-items:center;
+  justify-content:center;gap:8px;transition:all .18s;font-family:Arial,sans-serif;}
+.exp-pdf{background:var(--pink);color:white;}
+.exp-pdf:hover{background:#d44d7f;}
+.exp-wa{background:#25D366;color:white;}
+.exp-wa:hover{background:#1da951;}
+
+/* ── Toast ── */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--black);color:white;padding:11px 22px;border-radius:10px;
+  font-size:0.87rem;transition:transform .28s;z-index:999;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* ── Extra weeks row ── */
+.exw-row{display:flex;align-items:center;gap:10px;margin-top:10px;
+  padding:10px 13px;background:white;border:1.5px dashed #e0e0e0;border-radius:10px;}
+.exw-row label{font-size:0.83rem;color:var(--gray);flex:1;}
+.exw-row input{width:65px;padding:7px 9px;border:1.5px solid #e0e0e0;border-radius:8px;
+  font-size:0.95rem;text-align:center;outline:none;font-family:Arial,sans-serif;}
+.exw-row input:focus{border-color:var(--pink);}
+.exw-row span{font-size:0.8rem;color:var(--gray);white-space:nowrap;}
+
+/* ── Print ── */
+@media print{
+  body>*{display:none!important;}
+  #parea{display:block!important;position:static!important;padding:30px 40px;}
+  #parea *{visibility:visible;}
+  .ph{text-align:center;margin-bottom:24px;border-bottom:1px solid #eee;padding-bottom:16px;}
+  .ph img{height:55px;display:block;margin:0 auto 10px;}
+  .ph h1{font-family:Georgia,serif;font-size:1.2rem;color:#1A1A1A;}
+  .pclient{font-family:Georgia,serif;font-size:1.05rem;font-weight:700;margin-bottom:3px;}
+  .pdate{font-size:0.85rem;color:#888780;margin-bottom:20px;}
+  .pitem{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:0.9rem;}
+  .ptotal{display:flex;justify-content:space-between;padding:14px 0 0;font-size:1.1rem;font-weight:700;color:#E8578A;border-top:2px solid #E8578A;margin-top:6px;}
+  .pnote{margin-top:24px;font-size:0.75rem;color:#888780;line-height:1.6;border-top:1px solid #eee;padding-top:14px;}
+  .pbrand{margin-top:12px;text-align:center;font-size:0.8rem;color:#E8578A;font-weight:600;}
+}
+#parea{display:none;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <img src="logo luzda_v circulo.png" alt="Luzdaris Nails" style="height:70px;margin-bottom:10px;display:block;margin-left:auto;margin-right:auto;">
+  <h1>Lista de precios</h1>
+  <p>Calculadora de presupuesto</p>
+</div>
+
+<div class="steps-bar" id="sbar"></div>
+
+<div class="container">
+
+  <!-- PASO 1 -->
+  <div class="panel" id="p1">
+    <div class="step-title">Paso 1 · Datos de la clienta</div>
+    <div class="step-sub">Información básica para el presupuesto</div>
+    <div class="field">
+      <label>Nombre completo</label>
+      <input type="text" id="cname" placeholder="Nombre de la clienta">
+    </div>
+    <div class="field">
+      <label>Fecha del servicio</label>
+      <input type="date" id="cdate">
+    </div>
+    <div class="nav">
+      <div></div>
+      <button class="btn btn-pink" onclick="go(2)">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- PASO 2 -->
+  <div class="panel" id="p2">
+    <div class="step-title">Paso 2 · Servicio base</div>
+    <div class="step-sub">Selecciona un solo servicio</div>
+    <div class="note note-pink">💅 Todos los servicios de Acrílico incluyen 2 uñas decoradas</div>
+
+    <div class="cat-head">💎 Acrílico</div>
+    <div id="g-acrylic"></div>
+
+    <div class="cat-head">🌟 Forrado de uña natural</div>
+    <div id="g-forrado"></div>
+
+    <div class="cat-head">✨ Gel / Sistemas</div>
+    <div id="g-gel"></div>
+
+    <div class="cat-head">💗 Manicure</div>
+    <div id="g-manicure"></div>
+
+    <div class="cat-head">🦶 Pies</div>
+    <div id="g-pies"></div>
+
+    <div class="cat-head">🧴 Jelly Spa</div>
+    <div id="g-jelly"></div>
+
+    <div class="nav">
+      <button class="btn btn-ghost" onclick="go(1)">← Atrás</button>
+      <button class="btn btn-pink" onclick="go(3)">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- PASO 3 -->
+  <div class="panel" id="p3">
+    <div class="step-title">Paso 3 · Retoques</div>
+    <div class="step-sub">Solo si la clienta viene a mantenimiento</div>
+
+    <div class="toggle-row">
+      <label for="chkRet">¿Es retoque / mantenimiento?</label>
+      <label class="tswitch">
+        <input type="checkbox" id="chkRet" onchange="onToggleRet()">
+        <span class="tslider"></span>
+      </label>
+    </div>
+
+    <div class="ret-panel" id="retPanel">
+      <div class="cat-head">💎 Retoque Acrílico</div>
+      <div class="svc-opt" id="r4w" data-cat="ret" onclick="selRet('4w',85000,'Retoque Acrílico — hasta 4 semanas')">
+        <div class="rdot"></div><div class="opt-name">Hasta 4 semanas</div>
+        <div class="opt-price">$85.000</div>
+      </div>
+      <div class="svc-opt" id="r5w" data-cat="ret" onclick="selRet('5w',95000,'Retoque Acrílico — 5 semanas')">
+        <div class="rdot"></div><div class="opt-name">5 semanas</div>
+        <div class="opt-price">$95.000</div>
+      </div>
+      <div class="exw-row">
+        <label>Semanas adicionales (más allá del precio base)</label>
+        <input type="number" id="exwks" min="0" max="20" value="0" oninput="onExWks()">
+        <span>× $10.000 c/u</span>
+      </div>
+
+      <div class="cat-head" style="margin-top:14px;">✨ Retoque Otros Sistemas</div>
+      <div class="svc-opt" id="rsg" data-cat="ret" onclick="selRet('sg',90000,'Retoque Softgel')">
+        <div class="rdot"></div><div class="opt-name">Softgel</div>
+        <div class="opt-price">$90.000</div>
+      </div>
+      <div class="svc-opt" id="rbg" data-cat="ret" onclick="selRet('bg',85000,'Retoque Builder Gel')">
+        <div class="rdot"></div><div class="opt-name">Builder Gel</div>
+        <div class="opt-price">$85.000</div>
+      </div>
+      <div class="svc-opt" id="rpg" data-cat="ret" onclick="selRet('pg',95000,'Retoque Polygel')">
+        <div class="rdot"></div><div class="opt-name">Polygel</div>
+        <div class="opt-price">$95.000</div>
+      </div>
+
+      <div class="note note-lilac" style="margin-top:10px;">⏰ Después de 8 semanas se recomienda retiro y aplicación de un nuevo sistema.</div>
+    </div>
+
+    <div class="nav">
+      <button class="btn btn-ghost" onclick="go(2)">← Atrás</button>
+      <button class="btn btn-pink" onclick="go(4)">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- PASO 4 -->
+  <div class="panel" id="p4">
+    <div class="step-title">Paso 4 · Decoraciones adicionales</div>
+    <div class="step-sub">Opcional — suma sobre el servicio base</div>
+    <div class="note note-pink">💅 Todos los servicios incluyen <strong>2 uñas decoradas</strong>. Selecciona aquí uñas <strong>adicionales</strong>.</div>
+
+    <div class="cnt-row">
+      <div class="cnt-info">
+        <div class="cnt-label">Uña adicional decorada</div>
+        <div class="cnt-price">$3.000 / uña</div>
+      </div>
+      <div class="cnt-ctrl">
+        <button class="cbtn" onclick="chgCnt('enails',-1)">−</button>
+        <span class="cval" id="enails-v">0</span>
+        <button class="cbtn" onclick="chgCnt('enails',1)">+</button>
+      </div>
+    </div>
+
+    <div class="rep-row">
+      <div class="rep-info">
+        <div class="rep-label">Uña partida / reparación</div>
+        <div class="rep-price">$7.000 c/u</div>
+      </div>
+      <input type="number" id="rnails" min="0" max="20" value="0" oninput="s.repairNails=+this.value||0">
+    </div>
+
+    <div class="sd-row">
+      <div class="sd-label">Diseño especial <span style="color:var(--gray);font-size:.78rem;">(precio manual según complejidad)</span></div>
+      <input type="number" id="sdprice" min="0" placeholder="Valor en pesos" oninput="onSdPrice()">
+      <div class="sd-desc" id="sddesc">
+        <input type="text" id="sdlabel" placeholder="Describe el diseño (opcional)" oninput="s.specialLabel=this.value">
+      </div>
+    </div>
+
+    <div class="nav">
+      <button class="btn btn-ghost" onclick="go(3)">← Atrás</button>
+      <button class="btn btn-pink" onclick="go(5)">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- PASO 5 -->
+  <div class="panel" id="p5">
+    <div class="step-title">Paso 5 · Retiros</div>
+    <div class="step-sub">Opcional — agrega si aplica</div>
+
+    <div class="yn-row">
+      <div class="yn-info">
+        <div class="yn-label">Retiro de Acrílico y Polygel</div>
+        <div class="yn-price">$15.000</div>
+      </div>
+      <div class="yn-btns">
+        <button class="yn-btn" id="rm-ac-n" onclick="setRem('ac',false)">No</button>
+        <button class="yn-btn" id="rm-ac-y" onclick="setRem('ac',true)">Sí</button>
+      </div>
+    </div>
+
+    <div class="yn-row">
+      <div class="yn-info">
+        <div class="yn-label">Retiro semipermanente — trabajo propio</div>
+        <div class="yn-price free">GRATIS</div>
+      </div>
+      <div class="yn-btns">
+        <button class="yn-btn" id="rm-so-n" onclick="setRem('so',false)">No</button>
+        <button class="yn-btn" id="rm-so-y" onclick="setRem('so',true)">Sí</button>
+      </div>
+    </div>
+
+    <div class="yn-row">
+      <div class="yn-info">
+        <div class="yn-label">Retiro semipermanente — otro lugar</div>
+        <div class="yn-price">$10.000</div>
+      </div>
+      <div class="yn-btns">
+        <button class="yn-btn" id="rm-sl-n" onclick="setRem('sl',false)">No</button>
+        <button class="yn-btn" id="rm-sl-y" onclick="setRem('sl',true)">Sí</button>
+      </div>
+    </div>
+
+    <div class="nav">
+      <button class="btn btn-ghost" onclick="go(4)">← Atrás</button>
+      <button class="btn btn-pink" onclick="go(6)">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- PASO 6 -->
+  <div class="panel" id="p6">
+    <div class="step-title">Paso 6 · Resumen del presupuesto</div>
+    <div class="step-sub">Revisa todos los detalles</div>
+    <div id="sumcontent"></div>
+    <div class="foot-note">
+      Trabajo con materiales profesionales y kits esterilizados. No realizo mantenimiento sobre trabajos de otros profesionales. En estos casos se requiere retiro y aplicación de un nuevo sistema. Los precios pueden variar según largo, diseño y estado de la uña.
+    </div>
+    <div class="brand-foot">LUZDARIS NAILS · @luzdarysnails_ · @luzdarysnails</div>
+    <div class="nav">
+      <button class="btn btn-ghost" onclick="go(5)">← Atrás</button>
+      <button class="btn btn-pink" onclick="go(7)">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- PASO 7 -->
+  <div class="panel" id="p7">
+    <div class="step-title">Paso 7 · Exportar presupuesto</div>
+    <div class="step-sub">Descarga en PDF o copia para WhatsApp</div>
+    <div class="exp-row">
+      <button class="exp-btn exp-pdf" onclick="doPDF()">📄 Descargar PDF</button>
+      <button class="exp-btn exp-wa" onclick="doWA()">💬 Copiar para WhatsApp</button>
+    </div>
+    <div class="nav">
+      <button class="btn btn-ghost" onclick="go(6)">← Atrás</button>
+      <button class="btn btn-lilac" onclick="doReset()">✦ Nuevo presupuesto</button>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- Print area -->
+<div id="parea"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+const s = {
+  step: 1,
+  name: '', date: '',
+  base: null,       // {id,price,name}
+  isRet: false,
+  ret: null,        // {id,price,name}
+  exWks: 0,
+  enails: 0,
+  repairNails: 0,
+  specialPrice: 0,
+  specialLabel: '',
+  rem: {ac:false, so:false, sl:false}
+};
+
+// ── Services ───────────────────────────────────────────────────────────────
+const SVC = {
+  acrylic: [
+    {id:'a1',n:'Uña #1',p:110000},{id:'a2',n:'Uña #2',p:120000},{id:'a3',n:'Uña #3',p:130000},
+    {id:'a4',n:'Uña #4',p:140000},{id:'a5',n:'Uña #5',p:150000},{id:'a6',n:'Uña #6',p:160000},
+    {id:'a7',n:'Uña #7',p:170000},{id:'a8',n:'Uña #8',p:180000},{id:'a9',n:'Uña #9',p:190000}
+  ],
+  forrado: [
+    {id:'f1',n:'Forrado Acrílico',p:90000,from:true},
+    {id:'f2',n:'Forrado Polygel',p:100000}
+  ],
+  gel: [
+    {id:'g1',n:'Soft Gel',p:100000,from:true},{id:'g2',n:'Polygel',p:120000,from:true},
+    {id:'g3',n:'Builder Gel',p:90000,from:true},{id:'g4',n:'Base Rubber',p:65000,from:true},
+    {id:'g5',n:'Técnica Dipping',p:65000,from:true}
+  ],
+  manicure: [
+    {id:'m1',n:'Semipermanente',p:50000},
+    {id:'m2',n:'Tradicional / Solo limpieza',p:30000}
+  ],
+  pies: [
+    {id:'pi1',n:'Pedicure Semipermanente',p:50000},
+    {id:'pi2',n:'Pedicure Tradicional / Solo limpieza',p:35000}
+  ],
+  jelly: [
+    {id:'j1',n:'Jelly Spa manos',p:25000},
+    {id:'j2',n:'Jelly Spa pies',p:25000}
+  ]
+};
+
+// ── Format ─────────────────────────────────────────────────────────────────
+function cop(n){
+  if(n===0) return 'GRATIS';
+  return '$'+n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+}
+function fmtDate(ds){
+  if(!ds) return '—';
+  const [y,m,d]=ds.split('-').map(Number);
+  const days=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  const months=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const dt=new Date(y,m-1,d);
+  return `${days[dt.getDay()]}, ${d} de ${months[m-1]} de ${y}`;
+}
+
+// ── Build service options ──────────────────────────────────────────────────
+function buildSvcs(){
+  const cats=['acrylic','forrado','gel','manicure','pies','jelly'];
+  cats.forEach(c=>{
+    document.getElementById('g-'+c).innerHTML=SVC[c].map(item=>`
+      <div class="svc-opt" id="svc-${item.id}" data-cat="base"
+           onclick="selBase('${item.id}',${item.p},'${item.n.replace(/'/g,"\\'")}',${!!item.from})">
+        <div class="rdot"></div>
+        <div class="opt-name">${item.n}</div>
+        <div class="opt-price">${item.from?'<span class="opt-from">desde </span>':''}${cop(item.p)}</div>
+      </div>`).join('');
+  });
+}
+
+// ── Select base service ────────────────────────────────────────────────────
+function selBase(id,price,name,from){
+  document.querySelectorAll('[data-cat="base"]').forEach(el=>el.classList.remove('sel'));
+  document.getElementById('svc-'+id).classList.add('sel');
+  s.base={id,price,name:(from?'desde ':'')+name};
+}
+
+// ── Retouche ───────────────────────────────────────────────────────────────
+function onToggleRet(){
+  s.isRet=document.getElementById('chkRet').checked;
+  document.getElementById('retPanel').classList.toggle('vis',s.isRet);
+  if(!s.isRet){
+    s.ret=null; s.exWks=0;
+    document.querySelectorAll('[data-cat="ret"]').forEach(el=>el.classList.remove('sel'));
+    document.getElementById('exwks').value=0;
+  }
+}
+function selRet(id,price,name){
+  document.querySelectorAll('[data-cat="ret"]').forEach(el=>el.classList.remove('sel'));
+  const map={
+    '4w':'r4w','5w':'r5w','sg':'rsg','bg':'rbg','pg':'rpg'
+  };
+  const el=document.getElementById(map[id]);
+  if(el) el.classList.add('sel');
+  s.ret={id,price,name};
+}
+function onExWks(){
+  s.exWks=parseInt(document.getElementById('exwks').value)||0;
+}
+
+// ── Counter ────────────────────────────────────────────────────────────────
+function chgCnt(key,delta){
+  s[key]=Math.max(0,Math.min(10,(s[key]||0)+delta));
+  document.getElementById(key+'-v').textContent=s[key];
+}
+
+// ── Special design ─────────────────────────────────────────────────────────
+function onSdPrice(){
+  s.specialPrice=parseInt(document.getElementById('sdprice').value)||0;
+  document.getElementById('sddesc').style.display=s.specialPrice>0?'block':'none';
+}
+
+// ── Removals ───────────────────────────────────────────────────────────────
+function setRem(key,val){
+  s.rem[key]=val;
+  document.getElementById('rm-'+key+'-y').className='yn-btn'+(val?' ayes':'');
+  document.getElementById('rm-'+key+'-n').className='yn-btn'+(!val?' ano':'');
+}
+
+// ── Total ──────────────────────────────────────────────────────────────────
+function calcTotal(){
+  let t=0;
+  if(s.isRet && s.ret){ t+=s.ret.price; t+=s.exWks*10000; }
+  else if(s.base){ t+=s.base.price; }
+  t+=s.enails*3000;
+  t+=s.repairNails*7000;
+  t+=s.specialPrice;
+  if(s.rem.ac) t+=15000;
+  if(s.rem.sl) t+=10000;
+  return t;
+}
+
+// ── Summary ────────────────────────────────────────────────────────────────
+function buildSummary(){
+  let rows='';
+  const row=(n,p,free)=>`
+    <div class="sum-row">
+      <div class="sum-iname">${n}</div>
+      <div class="sum-iprice${free?' free':''}">${free?'GRATIS':cop(p)}</div>
+    </div>`;
+
+  if(s.isRet && s.ret){
+    rows+=row(s.ret.name,s.ret.price);
+    if(s.exWks>0) rows+=row(`+ ${s.exWks} semana(s) adicional(es)`,s.exWks*10000);
+  } else if(s.base){
+    rows+=row(s.base.name,s.base.price);
+  }
+
+  if(s.enails>0) rows+=row(`Uñas adicionales decoradas (${s.enails})`,s.enails*3000);
+  if(s.repairNails>0) rows+=row(`Uña partida / reparación (${s.repairNails})`,s.repairNails*7000);
+  if(s.specialPrice>0){
+    const lbl=s.specialLabel?`Diseño especial: ${s.specialLabel}`:'Diseño especial';
+    rows+=row(lbl,s.specialPrice);
+  }
+  if(s.rem.ac) rows+=row('Retiro de Acrílico / Polygel',15000);
+  if(s.rem.so) rows+=row('Retiro semipermanente — trabajo propio',0,true);
+  if(s.rem.sl) rows+=row('Retiro semipermanente — otro lugar',10000);
+
+  if(!rows) rows=`<div class="sum-row"><div class="sum-iname" style="color:var(--gray)">Sin servicios seleccionados</div></div>`;
+
+  document.getElementById('sumcontent').innerHTML=`
+    <div class="sum-card">
+      <div class="sum-name">${s.name||'Clienta sin nombre'}</div>
+      <div class="sum-date">📅 ${fmtDate(s.date)}</div>
+      ${rows}
+    </div>
+    <div class="total-box">
+      <div class="total-lbl">Total</div>
+      <div class="total-amt">${cop(calcTotal())}</div>
+    </div>`;
+}
+
+// ── Navigation ─────────────────────────────────────────────────────────────
+function go(n){
+  if(n===1){
+    s.name=document.getElementById('cname').value.trim();
+    s.date=document.getElementById('cdate').value;
+  }
+  if(n===4){
+    s.repairNails=parseInt(document.getElementById('rnails').value)||0;
+    s.specialLabel=document.getElementById('sdlabel').value||'';
+  }
+  s.step=n;
+  if(n===6) buildSummary();
+  document.querySelectorAll('.panel').forEach(el=>el.classList.remove('active'));
+  document.getElementById('p'+n).classList.add('active');
+  buildBar();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── Steps bar ──────────────────────────────────────────────────────────────
+function buildBar(){
+  const bar=document.getElementById('sbar');
+  let h='';
+  for(let i=1;i<=7;i++){
+    const active=i===s.step, done=i<s.step;
+    const cls=active?'s-dot active':done?'s-dot done':'s-dot';
+    if(i>1) h+=`<div class="s-dot ${done?'done':''}"><div class="line"></div></div>`;
+    h+=`<div class="${cls}"><div class="circle">${done?'✓':i}</div></div>`;
+  }
+  bar.innerHTML=h;
+}
+
+// ── PDF ────────────────────────────────────────────────────────────────────
+function doPDF(){
+  const pi=(n,p,free)=>`<div class="pitem"><span>${n}</span><span>${free?'GRATIS':cop(p)}</span></div>`;
+  let items='';
+  if(s.isRet && s.ret){
+    items+=pi(s.ret.name,s.ret.price);
+    if(s.exWks>0) items+=pi(`+ ${s.exWks} semana(s) adicional(es)`,s.exWks*10000);
+  } else if(s.base){
+    items+=pi(s.base.name,s.base.price);
+  }
+  if(s.enails>0) items+=pi(`Uñas adicionales decoradas (${s.enails})`,s.enails*3000);
+  if(s.repairNails>0) items+=pi(`Uña partida / reparación (${s.repairNails})`,s.repairNails*7000);
+  if(s.specialPrice>0){
+    const lbl=s.specialLabel?`Diseño especial: ${s.specialLabel}`:'Diseño especial';
+    items+=pi(lbl,s.specialPrice);
+  }
+  if(s.rem.ac) items+=pi('Retiro de Acrílico / Polygel',15000);
+  if(s.rem.so) items+=pi('Retiro semipermanente — trabajo propio',0,true);
+  if(s.rem.sl) items+=pi('Retiro semipermanente — otro lugar',10000);
+
+  document.getElementById('parea').innerHTML=`
+    <div class="ph">
+      <img src="logo-luzdaris.png" alt="LUZDARIS NAILS" onerror="this.style.display='none'">
+      <h1>Lista de precios — Presupuesto</h1>
+    </div>
+    <div class="pclient">${s.name||'Clienta'}</div>
+    <div class="pdate">📅 ${fmtDate(s.date)}</div>
+    ${items}
+    <div class="ptotal"><span>TOTAL</span><span>${cop(calcTotal())}</span></div>
+    <div class="pnote">
+      Trabajo con materiales profesionales y kits esterilizados. No realizo mantenimiento
+      sobre trabajos de otros profesionales. En estos casos se requiere retiro y aplicación
+      de un nuevo sistema. Los precios pueden variar según largo, diseño y estado de la uña.
+    </div>
+    <div class="pbrand">LUZDARIS NAILS · TikTok: @luzdarysnails_ · Instagram: @luzdarysnails</div>`;
+
+  setTimeout(()=>window.print(),80);
+}
+
+// ── WhatsApp ───────────────────────────────────────────────────────────────
+function doWA(){
+  const line=(n,p,free)=>`• ${n} → ${free?'GRATIS 🎁':cop(p)}`;
+  const lines=[];
+  lines.push('💅 *LUZDARIS NAILS*');
+  lines.push('━━━━━━━━━━━━━━━━━━━━━━━');
+  lines.push(`👤 *Clienta:* ${s.name||'Sin nombre'}`);
+  lines.push(`📅 *Fecha:* ${fmtDate(s.date)}`);
+  lines.push('━━━━━━━━━━━━━━━━━━━━━━━');
+  lines.push('*Detalle del presupuesto:*','');
+
+  if(s.isRet && s.ret){
+    lines.push(line(s.ret.name,s.ret.price));
+    if(s.exWks>0) lines.push(line(`+ ${s.exWks} semana(s) adicional(es)`,s.exWks*10000));
+  } else if(s.base){
+    lines.push(line(s.base.name,s.base.price));
+  }
+  if(s.enails>0) lines.push(line(`Uñas adicionales decoradas (${s.enails})`,s.enails*3000));
+  if(s.repairNails>0) lines.push(line(`Uña partida / reparación (${s.repairNails})`,s.repairNails*7000));
+  if(s.specialPrice>0){
+    const lbl=s.specialLabel?`Diseño especial: ${s.specialLabel}`:'Diseño especial';
+    lines.push(line(lbl,s.specialPrice));
+  }
+  if(s.rem.ac) lines.push(line('Retiro de Acrílico / Polygel',15000));
+  if(s.rem.so) lines.push(line('Retiro semipermanente — trabajo propio',0,true));
+  if(s.rem.sl) lines.push(line('Retiro semipermanente — otro lugar',10000));
+
+  lines.push('','━━━━━━━━━━━━━━━━━━━━━━━');
+  lines.push(`💗 *TOTAL: ${cop(calcTotal())}*`);
+  lines.push('━━━━━━━━━━━━━━━━━━━━━━━','');
+  lines.push('📌 Trabajo con materiales profesionales y kits esterilizados.');
+  lines.push('Los precios pueden variar según largo, diseño y estado de la uña.','');
+  lines.push('📱 TikTok & Instagram: @luzdarysnails_');
+
+  const txt=lines.join('\n');
+  navigator.clipboard.writeText(txt).then(()=>toast('¡Copiado! Pega en WhatsApp 💬')).catch(()=>{
+    const ta=document.createElement('textarea');
+    ta.value=txt; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    toast('¡Copiado! Pega en WhatsApp 💬');
+  });
+}
+
+// ── Toast ──────────────────────────────────────────────────────────────────
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ── Reset ──────────────────────────────────────────────────────────────────
+function doReset(){
+  Object.assign(s,{step:1,name:'',date:'',base:null,isRet:false,ret:null,exWks:0,
+    enails:0,repairNails:0,specialPrice:0,specialLabel:'',rem:{ac:false,so:false,sl:false}});
+  document.getElementById('cname').value='';
+  document.getElementById('cdate').value='';
+  document.getElementById('chkRet').checked=false;
+  document.getElementById('retPanel').classList.remove('vis');
+  document.getElementById('exwks').value=0;
+  document.getElementById('enails-v').textContent='0';
+  document.getElementById('rnails').value=0;
+  document.getElementById('sdprice').value='';
+  document.getElementById('sdlabel').value='';
+  document.getElementById('sddesc').style.display='none';
+  document.querySelectorAll('.svc-opt').forEach(el=>el.classList.remove('sel'));
+  ['ac','so','sl'].forEach(k=>{
+    document.getElementById('rm-'+k+'-y').className='yn-btn';
+    document.getElementById('rm-'+k+'-n').className='yn-btn';
+  });
+  go(1);
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────
+buildSvcs();
+buildBar();
+go(1);
+
+// Default today's date
+const today=new Date();
+const td=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+document.getElementById('cdate').value=td;
+s.date=td;
+</script>
+</body>
+</html>
